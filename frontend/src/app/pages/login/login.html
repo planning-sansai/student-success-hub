@@ -1,0 +1,9 @@
+<main class="login-page">
+  <section class="login-brand"><img src="assets/school-logo.png" alt="ตราโรงเรียนสันทรายวิทยาคม"><span>STUDENT SUCCESS HUB</span><h1>ศูนย์รวมการแข่งขัน<br>และผลงานนักเรียน</h1><p>ระบบบริหารข้อมูลการแข่งขันภายใน<br>โรงเรียนสันทรายวิทยาคม</p><div class="orb one"></div><div class="orb two"></div></section>
+  <section class="login-panel"><form [formGroup]="form" (ngSubmit)="submit()"><div class="mobile-logo"><img src="assets/school-logo.png" alt=""></div><span class="kicker">WELCOME BACK</span><h2>เข้าสู่ระบบ</h2><p>ใช้บัญชีกลุ่มสาระหรือบัญชีผู้ดูแลระบบ</p>
+    @if(error()){<div class="login-error" role="alert">{{error()}}</div>}
+    <label>ชื่อผู้ใช้<input formControlName="username" autocomplete="username" placeholder="กรอกชื่อผู้ใช้">@if(form.controls.username.touched&&form.controls.username.invalid){<small>กรุณากรอกชื่อผู้ใช้</small>}</label>
+    <label>รหัสผ่าน<div class="password-field"><input [type]="showPassword?'text':'password'" formControlName="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"><button type="button" (click)="showPassword=!showPassword">{{showPassword?'ซ่อน':'แสดง'}}</button></div>@if(form.controls.password.touched&&form.controls.password.invalid){<small>กรุณากรอกรหัสผ่าน</small>}</label>
+    <button class="login-button" type="submit" [disabled]="loading()">{{loading()?'กำลังเข้าสู่ระบบ...':'เข้าสู่ระบบ'}} <span>→</span></button>
+  </form></section>
+</main>

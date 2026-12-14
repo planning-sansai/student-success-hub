@@ -1,0 +1,35 @@
+<div class="detail-toolbar"><a class="back-link" routerLink="/summary">← กลับไปหน้าสรุปภาพรวม</a>@if(competition()&&canManage()){<div><button class="btn btn-secondary" type="button" (click)="beginEdit()">✎ แก้ไขข้อมูล</button><button class="btn btn-danger" type="button" (click)="showDeleteConfirm.set(true)">ลบรายการ</button></div>}@else if(competition()){<span class="status-chip">ดูข้อมูลอย่างเดียว</span>}</div>
+@if(saved()){<div class="success-banner">บันทึกการแก้ไขเรียบร้อยแล้ว</div>}
+
+@if(competition(); as item){
+  <header class="detail-hero" [style.--subject-color]="subject()?.color"><div><span class="subject-label">{{subject()?.name}}</span><h1>{{item.title}}</h1><p>{{item.category}} · {{item.competitionLevel}}</p></div><span class="detail-status" [class.completed]="item.status==='completed'">{{statusLabel(item.status)}}</span></header>
+
+  @if(editing()){
+    <form class="card edit-card" [formGroup]="editForm" (ngSubmit)="saveEdit()"><div class="card-header"><h2>แก้ไขข้อมูลการแข่งขัน</h2><p>ปรับข้อมูลแล้วกดบันทึกการเปลี่ยนแปลง</p></div><div class="card-body"><div class="field-grid">
+      <div class="field"><label>กลุ่มสาระ</label><select formControlName="subjectGroupId" [attr.disabled]="true">@for(subjectItem of data.subjects();track subjectItem.id){<option [ngValue]="subjectItem.id">{{subjectItem.name}}</option>}</select></div>
+      <div class="field"><label>ชื่อรายการแข่งขัน</label><input formControlName="title"></div>
+      <div class="field"><label>ประเภทการแข่งขัน</label><input formControlName="category"></div>
+      <div class="field"><label>ระดับการแข่งขัน</label><select formControlName="competitionLevel"><option>ระดับโรงเรียน</option><option>ระดับเครือข่าย</option><option>ระดับเขตพื้นที่</option><option>ระดับจังหวัด</option><option>ระดับภาค</option><option>ระดับประเทศ</option><option>ระดับนานาชาติ</option></select></div>
+      <div class="field"><label>หน่วยงานผู้จัดการแข่งขัน</label><input formControlName="organizer"></div><div class="field"><label>สถานที่แข่งขัน</label><input formControlName="venue"></div>
+      <div class="field"><label>วันเริ่มต้น</label><input type="date" formControlName="startDate"></div><div class="field"><label>วันสิ้นสุด</label><input type="date" formControlName="endDate"></div>
+      <div class="field"><label>เวลาเริ่มต้น</label><input type="time" formControlName="startTime"></div><div class="field"><label>เวลาสิ้นสุด</label><input type="time" formControlName="endTime"></div>
+      <div class="field"><label>ครูผู้ควบคุม</label><input formControlName="teacherInCharge"></div><div class="field"><label>สถานะ</label><select formControlName="status"><option value="upcoming">กำลังจะมาถึง</option><option value="completed">แข่งขันเสร็จแล้ว</option><option value="cancelled">ยกเลิกการแข่งขัน</option></select></div>
+    </div><div class="form-actions"><button class="btn btn-secondary" type="button" (click)="cancelEdit()">ยกเลิก</button><button class="btn btn-primary" type="submit">บันทึกการเปลี่ยนแปลง</button></div></div></form>
+  } @else {
+    <div class="detail-layout"><main class="detail-main">
+      <section class="card detail-card"><div class="card-header"><h2>รายละเอียดการแข่งขัน</h2><p>ข้อมูลรายการ วันเวลา สถานที่ และผู้รับผิดชอบ</p></div><div class="info-grid"><div><small>ชื่อรายการแข่งขัน</small><strong>{{item.title}}</strong></div><div><small>ประเภทการแข่งขัน</small><strong>{{item.category}}</strong></div><div><small>ระดับการแข่งขัน</small><strong>{{item.competitionLevel}}</strong></div><div><small>หน่วยงานผู้จัดการแข่งขัน</small><strong>{{item.organizer}}</strong></div><div><small>สถานที่แข่งขัน</small><strong>{{item.venue}}</strong></div><div><small>ครูผู้ควบคุม</small><strong>{{item.teacherInCharge}}</strong></div></div></section>
+      @if(item.status==='completed'){
+        <section class="card result-card"><div class="card-header"><h2>ผลการแข่งขัน</h2><p>ผลงานและข้อมูลหลังจบการแข่งขัน</p></div>@if(achievement(); as result){<div class="result-body"><div class="award-block"><span>{{result.resultType==='award'?'★':'✓'}}</span><div><small>ผลการแข่งขัน</small><h3>{{result.resultType==='award'?(result.awardName||'ได้รับรางวัล'):'เข้าร่วมการแข่งขัน'}}</h3>@if(result.rank){<p>{{result.rank}}</p>}</div></div><div class="budget-grid"><div><small>งบประมาณที่ขออนุมัติ</small><strong>{{(result.requestedBudget??0)|number:'1.0-0'}} บาท</strong></div><div><small>งบประมาณที่ใช้จริง</small><strong>{{(result.actualBudget??0)|number:'1.0-0'}} บาท</strong></div></div><div class="suggestion"><small>ข้อเสนอแนะ</small><p>{{result.suggestions||'ไม่มีข้อเสนอแนะเพิ่มเติม'}}</p></div></div>} @else {<div class="empty-state">การแข่งขันสิ้นสุดแล้ว แต่ยังไม่ได้บันทึกผลการแข่งขัน</div>}</section>
+        <section class="card gallery-card"><div class="card-header"><h2>ภาพและหลักฐานการแข่งขัน</h2><p>{{imageAttachments().length}} รูปภาพ · {{documentAttachments().length}} เอกสาร</p></div>
+          @if(imageAttachments().length){<div class="image-gallery">@for(file of imageAttachments();track file.id){<figure><img [src]="file.url" [alt]="file.name"><figcaption>{{file.name}}</figcaption></figure>}</div>}
+          @if(documentAttachments().length){<div class="document-list">@for(file of documentAttachments();track file.id){<a [href]="file.url" target="_blank" rel="noopener"><span>PDF</span><div><strong>{{file.name}}</strong><small>เปิดเอกสารหลักฐาน →</small></div></a>}</div>}
+          @if(!imageAttachments().length&&!documentAttachments().length){<div class="empty-state photo-empty"><span>▧</span><strong>ยังไม่มีรูปภาพการแข่งขัน</strong><p>เพิ่มรูปได้จากแท็บ “ผลการแข่งขัน” ในหน้าข้อมูลการแข่งขัน</p></div>}
+        </section>
+      }
+    </main><aside><section class="card date-card"><span class="section-kicker">DATE & TIME</span><h2>{{item.startDate|date:'d MMMM y':'':'th-TH'}}</h2>@if(item.endDate!==item.startDate){<p>ถึง {{item.endDate|date:'d MMMM y':'':'th-TH'}}</p>}<div class="time-row"><span>เวลาเริ่ม</span><strong>{{item.startTime||'ไม่ระบุ'}}</strong></div><div class="time-row"><span>เวลาสิ้นสุด</span><strong>{{item.endTime||'ไม่ระบุ'}}</strong></div></section><section class="card quick-card"><small>กลุ่มสาระ</small><strong>{{subject()?.name}}</strong><small>ผู้รับผิดชอบ</small><strong>{{item.teacherInCharge}}</strong><small>สถานที่</small><strong>{{item.venue}}</strong></section></aside></div>
+  }
+} @else {<div class="card empty-state"><h2>ไม่พบรายการแข่งขัน</h2><p>รายการนี้อาจถูกลบหรือไม่มีอยู่ในระบบ</p><a class="btn btn-primary" routerLink="/summary">กลับหน้าสรุปภาพรวม</a></div>}
+
+@if(showDeleteConfirm()){
+  <div class="modal-backdrop" role="presentation"><section class="confirm-dialog card" role="dialog" aria-modal="true" aria-labelledby="delete-title"><span class="warning-icon">!</span><h2 id="delete-title">ยืนยันการลบรายการ</h2><p>ข้อมูลการแข่งขัน ผลรางวัล และรูปหลักฐานของรายการนี้จะถูกลบออกจากหน้าจอ</p><div><button class="btn btn-secondary" type="button" (click)="showDeleteConfirm.set(false)">ยกเลิก</button><button class="btn btn-danger solid" type="button" (click)="deleteCompetition()">ยืนยันการลบ</button></div></section></div>
+}

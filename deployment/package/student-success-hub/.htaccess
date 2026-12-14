@@ -1,0 +1,14 @@
+Options -Indexes
+RewriteEngine On
+RewriteBase /student-success-hub/
+
+# ส่ง Angular routes กลับไป index.html แต่ไม่แตะไฟล์จริง
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "same-origin"
+</IfModule>

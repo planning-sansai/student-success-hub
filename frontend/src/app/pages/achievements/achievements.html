@@ -1,0 +1,43 @@
+@if(!embedded){
+<header class="page-heading">
+  <div><span class="section-kicker">03 · ACHIEVEMENT RECORD</span><h1>ความสำเร็จของผลงานที่สร้างสรรค์</h1><p>เลือกรายการแข่งขันเดิม แล้วบันทึกผล รางวัล และหลักฐานหลังจบการแข่งขัน</p></div>
+  <span class="status-chip">{{data.achievements().length}} ผลงานที่บันทึกแล้ว</span>
+</header>
+} @else {
+<header class="embedded-heading">
+  <div><span class="section-kicker">PORTFOLIO RESULT</span><h2>ความสำเร็จของผลงานที่สร้างสรรค์</h2><p>เลือกรายการแข่งขันในแฟ้ม แล้วบันทึกผล รางวัล งบประมาณ และข้อเสนอแนะ</p></div>
+  <span class="status-chip">{{data.achievements().length}} ผลงาน</span>
+</header>
+}
+
+@if(saved()){<div class="success-message"><strong>บันทึกผลงานเรียบร้อย</strong><span>สถานะรายการแข่งขันถูกปรับเป็น “แข่งขันแล้ว”</span></div>}
+
+<div class="achievement-layout">
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card-header"><h2>บันทึกผลการแข่งขัน</h2><p>เชื่อมผลลัพธ์กับรายการที่สร้างไว้แล้ว</p></div>
+    <div class="card-body">
+      <div class="field"><label>รายการแข่งขัน <span class="required">*</span></label><select formControlName="competitionId"><option [ngValue]="0" disabled>เลือกรายการแข่งขัน</option>@for(item of manageableCompetitions();track item.id){<option [ngValue]="item.id">{{item.title}} — {{item.startDate|date:'d MMM yy':'':'th-TH'}}</option>}</select>@if(submitted&&form.controls.competitionId.invalid){<small class="error">กรุณาเลือกรายการแข่งขัน</small>}</div>
+
+      <div class="result-choice"><label [class.active]="form.controls.resultType.value==='participated'"><input type="radio" formControlName="resultType" value="participated"><span class="choice-icon">✓</span><strong>เข้าร่วมการแข่งขัน</strong><small>ไม่ได้รับรางวัลหรือไม่มีการจัดอันดับ</small></label><label [class.active]="form.controls.resultType.value==='award'"><input type="radio" formControlName="resultType" value="award"><span class="choice-icon">★</span><strong>ได้รับรางวัล</strong><small>บันทึกชื่อรางวัลและอันดับ</small></label></div>
+
+      @if(form.controls.resultType.value==='award'){
+        <div class="field-grid award-fields"><div class="field"><label>ชื่อรางวัล</label><input formControlName="awardName" placeholder="เช่น เหรียญทองระดับเขตพื้นที่"></div><div class="field"><label>อันดับ</label><input formControlName="rank" placeholder="เช่น ชนะเลิศ / รองชนะเลิศ"></div></div>
+      }
+
+      <div class="field-grid budget-fields"><div class="field"><label>งบประมาณที่ขออนุมัติ</label><input type="number" min="0" formControlName="requestedBudget" placeholder="0"><small>หน่วย: บาท</small></div><div class="field"><label>งบประมาณที่ใช้จริง</label><input type="number" min="0" formControlName="actualBudget" placeholder="0"><small>หน่วย: บาท</small></div></div>
+      <div class="field attachment"><label>หลักฐานผลงาน <small>เลือกได้สูงสุด 10 ไฟล์</small></label><label class="file-picker"><input type="file" accept=".pdf,.jpg,.jpeg,.png" multiple (change)="selectFiles($event)"><span>＋ เลือกรูปภาพหรือเอกสารหลายไฟล์</span><small>รองรับ PDF, JPG และ PNG · คลิกเพื่อเลือกเพิ่มได้</small></label>
+        @if(pendingFiles().length){<div class="preview-grid">@for(item of pendingFiles();track item.url;let i=$index){<article>@if(item.isImage){<img [src]="item.url" [alt]="item.file.name">} @else {<span class="pdf-preview">PDF</span>}<div><strong>{{item.file.name}}</strong><small>{{item.file.size/1024|number:'1.0-0'}} KB</small></div><button type="button" (click)="removeFile(i)" [attr.aria-label]="'ลบ '+item.file.name">×</button></article>}</div>}
+      </div>
+      <div class="field"><label>ข้อเสนอแนะ</label><textarea formControlName="suggestions" placeholder="ข้อเสนอแนะ ปัญหาที่พบ หรือสิ่งที่ควรปรับปรุงในการแข่งขันครั้งต่อไป"></textarea></div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary">บันทึกผลงาน</button></div>
+    </div>
+  </form>
+
+  <section class="card records">
+    <div class="card-header"><h2>ผลงานล่าสุด</h2><p>รายการที่บันทึกผลแล้ว</p></div>
+    <div class="record-list">
+      @for(item of records();track item.result.id){<a class="record-link" [routerLink]="['/competitions',item.competition?.id]"><article><div class="medal" [class.participated]="item.result.resultType==='participated'">{{item.result.resultType==='award'?'★':'✓'}}</div><div><span class="subject">{{data.subjectById(item.competition?.subjectGroupId||0)?.name}}</span><h3>{{item.competition?.title}}</h3><strong>{{item.result.resultType==='award'?(item.result.awardName||'ได้รับรางวัล'):'เข้าร่วมการแข่งขัน'}}</strong>@if(item.result.rank){<p>{{item.result.rank}}</p>}<p>อนุมัติ {{item.result.requestedBudget|number:'1.0-0'}} บาท · ใช้จริง {{item.result.actualBudget|number:'1.0-0'}} บาท</p><small>บันทึกเมื่อ {{item.result.recordedAt|date:'d MMMM y':'':'th-TH'}} · ดูรายละเอียด →</small></div></article></a>}
+      @empty{<div class="empty-state"><span>☆</span><strong>ยังไม่มีผลงานที่บันทึก</strong><p>เมื่อบันทึกผลการแข่งขัน รายการจะแสดงที่นี่</p></div>}
+    </div>
+  </section>
+</div>

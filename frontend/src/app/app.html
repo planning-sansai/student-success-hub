@@ -1,0 +1,56 @@
+@if(auth.isAuthenticated()){
+<div class="app-shell">
+  <aside class="sidebar" [class.open]="menuOpen">
+    <div class="brand">
+      <div class="brand-mark"><img src="assets/school-logo.png" alt="ตราโรงเรียนสันทรายวิทยาคม"></div>
+      <div><strong>Student Success</strong><span>โรงเรียนสันทรายวิทยาคม</span></div>
+    </div>
+
+    <nav aria-label="เมนูหลัก">
+      @for (item of navigation; track item.path) {
+        @if(!item.adminOnly || auth.isAdmin()){
+        <a [routerLink]="item.path" routerLinkActive="active" (click)="menuOpen = false">
+          <span class="nav-icon" [attr.data-icon]="item.icon" aria-hidden="true"></span>
+          <span><strong>{{ item.label }}</strong><small>{{ item.hint }}</small></span>
+        </a>
+        }
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="school-badge"><img src="assets/school-logo.png" alt=""></div>
+      <div><strong>ระบบภายในโรงเรียน</strong><span>ปีการศึกษา 2569</span></div>
+    </div>
+  </aside>
+
+  @if (menuOpen) { <button class="backdrop" aria-label="ปิดเมนู" (click)="menuOpen = false"></button> }
+
+  <main>
+    <header class="topbar">
+      <button class="menu-button" (click)="menuOpen = !menuOpen" aria-label="เปิดเมนู">☰</button>
+      <div class="topbar-title">
+        <span class="eyebrow">STUDENT SUCCESS HUB</span>
+        <strong>ศูนย์รวมการแข่งขันและผลงานนักเรียน</strong>
+      </div>
+      <div class="profile">
+        <span class="profile-avatar">{{auth.user()?.role==='admin'?'A':'ก'}}</span>
+        <div class="profile-copy"><strong>{{auth.user()?.fullName}}</strong><span>{{auth.user()?.role==='admin'?'ผู้ดูแลระบบ':auth.user()?.subjectGroupName}}</span></div>
+        <a class="profile-password" routerLink="/change-password" aria-label="เปลี่ยนรหัสผ่าน">⚿</a><button class="profile-logout" type="button" (click)="logout()" aria-label="ออกจากระบบ"><span aria-hidden="true">↪</span> ออกจากระบบ</button>
+      </div>
+    </header>
+    @if(data.apiError()){<div class="api-alert" role="alert"><span>!</span><div><strong>ยังเชื่อมต่อฐานข้อมูลไม่ได้</strong><small>{{data.apiError()}}</small></div><button type="button" (click)="data.refresh()">ลองใหม่</button></div>}
+    <section class="page-container"><router-outlet /></section>
+  </main>
+</div>
+} @else if(isPublicView()) {
+<div class="public-shell">
+  <header class="public-header">
+    <a class="public-brand" routerLink="/summary"><img src="assets/school-logo.png" alt="ตราโรงเรียนสันทรายวิทยาคม"><div><span>STUDENT SUCCESS HUB</span><strong>ข้อมูลการแข่งขันนักเรียน</strong></div></a>
+    <nav aria-label="เมนูสำหรับผู้บริหาร"><a routerLink="/schedule" routerLinkActive="active">กำหนดการแข่งขัน</a><a routerLink="/summary" routerLinkActive="active">สรุปภาพรวม</a></nav>
+    <a class="public-login" routerLink="/login">เข้าสู่ระบบสำหรับครู →</a>
+  </header>
+  <div class="public-notice"><span>◉</span><div><strong>มุมมองสำหรับผู้บริหาร</strong><small>ข้อมูลสำหรับดูอย่างเดียว ไม่สามารถแก้ไขหรือลบรายการได้</small></div></div>
+  @if(data.apiError()){<div class="api-alert" role="alert"><span>!</span><div><strong>ยังเชื่อมต่อฐานข้อมูลไม่ได้</strong><small>{{data.apiError()}}</small></div><button type="button" (click)="data.refresh()">ลองใหม่</button></div>}
+  <section class="public-page"><router-outlet /></section>
+</div>
+} @else { <router-outlet /> }

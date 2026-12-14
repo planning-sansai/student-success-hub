@@ -1,0 +1,40 @@
+<header class="page-heading">
+  <div><span class="section-kicker">01 · COMPETITION ENTRY</span><h1>การส่งเสริมและสร้างศักยภาพสู่ความสำเร็จ</h1><p>บันทึกข้อมูลรายการแข่งขันเพื่อใช้จัดทำกำหนดการกลางของโรงเรียน</p></div>
+  <span class="status-chip">แบบร่างพร้อมใช้งาน</span>
+</header>
+
+<nav class="folder-tabs" aria-label="ส่วนของแฟ้มงาน">
+  <button type="button" [class.active]="activeFolder()==='plan'" (click)="activeFolder.set('plan')"><span>01</span><strong>ข้อมูลการแข่งขัน</strong><small>แผนและกำหนดการเข้าร่วม</small></button>
+  <button type="button" [class.active]="activeFolder()==='result'" (click)="activeFolder.set('result')"><span>02</span><strong>ผลการแข่งขัน</strong><small>ความสำเร็จของผลงานที่สร้างสรรค์</small></button>
+</nav>
+
+<section class="folder-body">
+@if(activeFolder()==='plan'){
+@if(saved()){<div class="success-message"><strong>บันทึกรายการแข่งขันแล้ว</strong><span>รายการใหม่ถูกเพิ่มลงในปฏิทินเรียบร้อย</span></div>}
+
+<form class="card entry-card" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="card-header"><h2>ปฏิทินข้อมูลการแข่งขัน</h2><p>ช่องที่มีเครื่องหมาย * เป็นข้อมูลที่จำเป็น</p></div>
+  <div class="card-body">
+    <div class="section-label"><span>1</span><div><strong>รายละเอียดหลัก</strong><small>กลุ่มสาระและชื่อรายการ</small></div></div>
+    <div class="field-grid">
+      <div class="field"><label>กลุ่มสาระการเรียนรู้ <span class="required">*</span></label><select formControlName="subjectGroupId" [class.locked]="!auth.isAdmin()">@for(subject of data.subjects();track subject.id){<option [ngValue]="subject.id" [disabled]="!auth.isAdmin()&&subject.id!==auth.user()?.subjectGroupId">{{subject.name}}</option>}</select>@if(!auth.isAdmin()){<small>บัญชีนี้บันทึกข้อมูลได้เฉพาะกลุ่มสาระของตนเอง</small>}</div>
+      <div class="field"><label>ชื่อรายการแข่งขัน <span class="required">*</span></label><input formControlName="title" placeholder="เช่น การแข่งขันโครงงานวิทยาศาสตร์">@if(submitted&&form.controls.title.invalid){<small class="error">กรุณาระบุชื่อรายการ</small>}</div>
+      <div class="field"><label>ประเภทการแข่งขัน <span class="required">*</span></label><input formControlName="category" placeholder="เช่น โครงงาน ทักษะวิชาการ กีฬา"></div>
+      <div class="field"><label>ระดับการแข่งขัน <span class="required">*</span></label><select formControlName="competitionLevel"><option value="" disabled>เลือกระดับ</option><option>ระดับโรงเรียน</option><option>ระดับเครือข่าย</option><option>ระดับเขตพื้นที่</option><option>ระดับจังหวัด</option><option>ระดับภาค</option><option>ระดับประเทศ</option><option>ระดับนานาชาติ</option></select></div>
+      <div class="field"><label>หน่วยงานผู้จัดการแข่งขัน <span class="required">*</span></label><input formControlName="organizer" placeholder="ระบุชื่อหน่วยงานผู้จัดการแข่งขัน"></div>
+      <div class="field"><label>สถานที่แข่งขัน <span class="required">*</span></label><input formControlName="venue" placeholder="ชื่อสถานที่หรือรูปแบบออนไลน์"></div>
+    </div>
+
+    <div class="section-label"><span>2</span><div><strong>วัน เวลา และผู้รับผิดชอบ</strong><small>ข้อมูลสำหรับแสดงในปฏิทิน</small></div></div>
+    <div class="timing-grid">
+      <div class="field-stack"><span class="stack-title">ช่วงวันที่</span><div class="field"><label>วันเริ่มต้น <span class="required">*</span></label><input type="date" formControlName="startDate"></div><div class="field"><label>วันสิ้นสุด <span class="required">*</span></label><input type="date" formControlName="endDate"></div></div>
+      <div class="field-stack"><span class="stack-title">ช่วงเวลา</span><div class="field"><label>เวลาเริ่มต้น</label><input type="time" formControlName="startTime"></div><div class="field"><label>เวลาสิ้นสุด</label><input type="time" formControlName="endTime"></div></div>
+      <div class="field-stack responsible"><span class="stack-title">ผู้รับผิดชอบ</span><div class="field"><label>ครูผู้ควบคุม <span class="required">*</span></label><input formControlName="teacherInCharge" placeholder="ชื่อ–นามสกุล"></div></div>
+    </div>
+    <div class="form-actions"><button type="button" class="btn btn-secondary" (click)="reset()">ล้างข้อมูล</button><button type="submit" class="btn btn-primary">บันทึกรายการแข่งขัน</button></div>
+  </div>
+</form>
+} @else {
+  <app-achievements [embedded]="true" />
+}
+</section>
