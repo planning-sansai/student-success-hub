@@ -29,14 +29,15 @@
         @if(pendingFiles().length){<div class="preview-grid">@for(item of pendingFiles();track item.url;let i=$index){<article>@if(item.isImage){<img [src]="item.url" [alt]="item.file.name">} @else {<span class="pdf-preview">PDF</span>}<div><strong>{{item.file.name}}</strong><small>{{item.file.size/1024|number:'1.0-0'}} KB</small></div><button type="button" (click)="removeFile(i)" [attr.aria-label]="'ลบ '+item.file.name">×</button></article>}</div>}
       </div>
       <div class="field"><label>ข้อเสนอแนะ</label><textarea formControlName="suggestions" placeholder="ข้อเสนอแนะ ปัญหาที่พบ หรือสิ่งที่ควรปรับปรุงในการแข่งขันครั้งต่อไป"></textarea></div>
-      <div class="form-actions"><button type="submit" class="btn btn-primary">บันทึกผลงาน</button></div>
+      @if(data.mutationError()){<p class="save-error" role="alert">{{data.mutationError()}}</p>}
+      <div class="form-actions"><button type="submit" class="btn btn-primary" [disabled]="data.saving()">{{data.saving() ? 'กำลังบันทึก...' : 'บันทึกผลงาน'}}</button></div>
     </div>
   </form>
 
   <section class="card records">
     <div class="card-header"><h2>ผลงานล่าสุด</h2><p>รายการที่บันทึกผลแล้ว</p></div>
     <div class="record-list">
-      @for(item of records();track item.result.id){<a class="record-link" [routerLink]="['/competitions',item.competition?.id]"><article><div class="medal" [class.participated]="item.result.resultType==='participated'">{{item.result.resultType==='award'?'★':'✓'}}</div><div><span class="subject">{{data.subjectById(item.competition?.subjectGroupId||0)?.name}}</span><h3>{{item.competition?.title}}</h3><strong>{{item.result.resultType==='award'?(item.result.awardName||'ได้รับรางวัล'):'เข้าร่วมการแข่งขัน'}}</strong>@if(item.result.rank){<p>{{item.result.rank}}</p>}<p>อนุมัติ {{item.result.requestedBudget|number:'1.0-0'}} บาท · ใช้จริง {{item.result.actualBudget|number:'1.0-0'}} บาท</p><small>บันทึกเมื่อ {{item.result.recordedAt|date:'d MMMM y':'':'th-TH'}} · ดูรายละเอียด →</small></div></article></a>}
+      @for(item of records();track item.result.id){<a class="record-link" [routerLink]="['/competitions',item.competition?.id]" [queryParams]="{from: 'results'}"><article><div class="medal" [class.participated]="item.result.resultType==='participated'">{{item.result.resultType==='award'?'★':'✓'}}</div><div><span class="subject">{{data.subjectById(item.competition?.subjectGroupId||0)?.name}}</span><h3>{{item.competition?.title}}</h3><strong>{{item.result.resultType==='award'?(item.result.awardName||'ได้รับรางวัล'):'เข้าร่วมการแข่งขัน'}}</strong>@if(item.result.rank){<p>{{item.result.rank}}</p>}<p>อนุมัติ {{item.result.requestedBudget|number:'1.0-0'}} บาท · ใช้จริง {{item.result.actualBudget|number:'1.0-0'}} บาท</p><small>บันทึกเมื่อ {{item.result.recordedAt|date:'d MMMM y':'':'th-TH'}} · ดูรายละเอียด →</small></div></article></a>}
       @empty{<div class="empty-state"><span>☆</span><strong>ยังไม่มีผลงานที่บันทึก</strong><p>เมื่อบันทึกผลการแข่งขัน รายการจะแสดงที่นี่</p></div>}
     </div>
   </section>

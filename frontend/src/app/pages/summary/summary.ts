@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Achievement, Competition, CompetitionStatus, SubjectGroup } from '../../core/models/competition.model';
 import { CompetitionService } from '../../core/services/competition.service';
 
@@ -10,12 +10,26 @@ interface SubjectSummary { subject: SubjectGroup; rows: SummaryRow[]; awardCount
 @Component({ selector: 'app-summary', imports: [DatePipe, DecimalPipe, RouterLink], templateUrl: './summary.html', styleUrl: './summary.scss' })
 export class SummaryPage {
   protected readonly data = inject(CompetitionService);
-  protected readonly search = signal('');
-  protected readonly subjectFilter = signal<number|null>(null);
-  protected readonly statusFilter = signal<CompetitionStatus|'all'>('all');
-  protected readonly yearFilter = signal<number|null>(null);
-  protected readonly dateFrom = signal('');
-  protected readonly dateTo = signal('');
+  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  protected readonly search = signal(this.params.get('q') ?? '');
+  protected readonly subjectFilter = signal(Number(this.params.get('subject')) || null);
+  protected readonly statusFilter = signal<CompetitionStatus|'all'>(this.initialStatus());
+  protected readonly yearFilter = signal(Number(this.params.get('year')) || null);
+  protected readonly dateFrom = signal(this.params.get('start') ?? '');
+  protected readonly dateTo = signal(this.params.get('end') ?? '');
+  protected readonly showFilters = signal(this.activeInitialFilters());
+  protected readonly detailParams = computed(() => ({
+    from: 'summary', q: this.search() || null, subject: this.subjectFilter(),
+    status: this.statusFilter() === 'all' ? null : this.statusFilter(), year: this.yearFilter(),
+    start: this.dateFrom() || null, end: this.dateTo() || null,
+  }));
+  private initialStatus(): CompetitionStatus | 'all' {
+    const status = this.params.get('status');
+    return status === 'upcoming' || status === 'completed' || status === 'cancelled' ? status : 'all';
+  }
+  private activeInitialFilters() {
+    return !!(this.subjectFilter() || this.yearFilter() || this.statusFilter() !== 'all' || this.dateFrom() || this.dateTo());
+  }
   protected readonly academicYears = computed(() => [...new Set(this.data.competitions().map(item => Number(item.startDate.slice(0,4)) + 543))].sort((a,b)=>b-a));
   protected readonly activeFilterCount = computed(() => [this.search().trim(),this.subjectFilter(),this.statusFilter()!=='all',this.yearFilter(),this.dateFrom(),this.dateTo()].filter(Boolean).length);
   protected readonly filteredCompetitions = computed(() => {

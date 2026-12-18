@@ -5,3 +5,6 @@
 .timing-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }.field-stack { display:grid;align-content:start;gap:16px;padding:18px;border:1px solid var(--sky);border-radius:15px;background:linear-gradient(145deg,#FFFFFF,#E4D5FF); }.stack-title { padding-bottom:10px;border-bottom:1px solid var(--sky);color:var(--primary);font-size:11px;font-weight:800;letter-spacing:.04em; }.field-stack.responsible .field { margin-top:0; }
 @media(max-width:900px){.timing-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.field-stack.responsible{grid-column:1/-1;}}@media(max-width:700px){.folder-tabs{padding:0 6px;gap:5px}.folder-tabs button{min-width:0;flex:1;grid-template-columns:1fr;padding:11px}.folder-tabs button>span{display:none}.folder-tabs button.active{padding-top:13px}.folder-tabs small{display:none}.folder-body{padding:12px;border-radius:14px}.timing-grid{grid-template-columns:1fr;}.field-stack.responsible{grid-column:auto;}}
 .folder-tabs strong{font-size:14px}.folder-tabs small{font-size:12px}.folder-tabs button>span{font-size:12px}.section-label strong{font-size:15px}.section-label small{font-size:12px}.stack-title{font-size:13px}
+
+.field .ng-invalid.ng-touched { border-color: #b32142; }
+.field :is(input, select) { scroll-margin-top: 6rem; }

@@ -17,6 +17,12 @@ export class CompetitionDetailPage {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly competitionId = Number(this.route.snapshot.paramMap.get('id'));
+  private readonly source = this.route.snapshot.queryParamMap.get('from');
+  protected readonly backPath = this.source === 'schedule' ? '/schedule' :
+    this.source === 'results' ? '/competitions/new' : '/summary';
+  protected readonly backLabel = this.source === 'schedule' ? 'กลับไปกำหนดการแข่งขัน' :
+    this.source === 'results' ? 'กลับไปผลการแข่งขัน' : 'กลับไปหน้าสรุปภาพรวม';
+  protected readonly backParams = this.route.snapshot.queryParams;
   protected readonly editing = signal(false);
   protected readonly showDeleteConfirm = signal(false);
   protected readonly saved = signal(false);
@@ -35,8 +41,19 @@ export class CompetitionDetailPage {
   });
 
   protected statusLabel(status: CompetitionStatus) { return status === 'completed' ? 'แข่งขันเสร็จแล้ว' : status === 'cancelled' ? 'ยกเลิกการแข่งขัน' : 'กำลังจะมาถึง'; }
-  protected beginEdit() { const item=this.competition(); if(!item||!this.canManage())return; this.editForm.reset({...item}); this.saved.set(false); this.editing.set(true); }
+  protected beginEdit() { const item=this.competition(); if(!item||!this.canManage())return; this.data.mutationError.set(''); this.editForm.reset({...item}); this.saved.set(false); this.editing.set(true); }
   protected cancelEdit() { this.editing.set(false); }
-  protected saveEdit() { if(this.editForm.invalid){this.editForm.markAllAsTouched();return;} this.data.updateCompetition(this.competitionId,this.editForm.getRawValue());this.editing.set(false);this.saved.set(true);setTimeout(()=>this.saved.set(false),3500); }
-  protected deleteCompetition() { this.data.deleteCompetition(this.competitionId); this.showDeleteConfirm.set(false); void this.router.navigateByUrl('/summary'); }
+  protected saveEdit() {
+    if (this.editForm.invalid) { this.editForm.markAllAsTouched(); return; }
+    this.data.updateCompetition(this.competitionId, this.editForm.getRawValue()).subscribe(saved => {
+      if (!saved) return;
+      this.editing.set(false);
+      this.saved.set(true);
+    });
+  }
+  protected deleteCompetition() {
+    this.data.deleteCompetition(this.competitionId).subscribe(deleted => {
+      if (deleted) void this.router.navigate([this.backPath], { queryParams: this.backParams });
+    });
+  }
 }

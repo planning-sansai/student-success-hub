@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, catchError, defer, finalize, map, of } from 'rxjs';
 import { Achievement, Competition, SubjectGroup } from '../models/competition.model';
 import { AuthService } from './auth.service';
 import { API_BASE } from '../api.config';
@@ -24,6 +24,7 @@ export class CompetitionService {
   readonly achievements=signal<Achievement[]>([]);
   readonly loading=signal(true);
   readonly saving=signal(false);
+  readonly mutationError=signal('');
   readonly apiError=signal('');
   readonly upcoming=computed(()=>this.competitions().filter(item=>item.status==='upcoming'));
 
@@ -35,23 +36,34 @@ export class CompetitionService {
     this.http.get<BootstrapData>(`${API_BASE}/bootstrap`,options).subscribe({next:data=>{this.apply(data);this.loading.set(false);},error:error=>{this.loading.set(false);this.handleError(error);}});
   }
 
-  addCompetition(data:Omit<Competition,'id'>){this.mutate(this.http.post<MutationResponse>(`${API_BASE}/competitions`,data,{headers:this.auth.headers()}));}
+  addCompetition(data:Omit<Competition,'id'>){return this.mutate(this.http.post<MutationResponse>(`${API_BASE}/competitions`,data,{headers:this.auth.headers()}));}
   updateCompetition(id:number,changes:Partial<Omit<Competition,'id'|'ownerId'>>){
-    const current=this.competitions().find(item=>item.id===id);if(!current)return;
-    this.mutate(this.http.put<MutationResponse>(`${API_BASE}/competitions/${id}`,{...current,...changes},{headers:this.auth.headers()}));
+    const current=this.competitions().find(item=>item.id===id);if(!current)return of(false);
+    return this.mutate(this.http.put<MutationResponse>(`${API_BASE}/competitions/${id}`,{...current,...changes},{headers:this.auth.headers()}));
   }
-  deleteCompetition(id:number){this.mutate(this.http.delete<MutationResponse>(`${API_BASE}/competitions/${id}`,{headers:this.auth.headers()}));}
+  deleteCompetition(id:number){return this.mutate(this.http.delete<MutationResponse>(`${API_BASE}/competitions/${id}`,{headers:this.auth.headers()}));}
   addAchievement(data:Omit<Achievement,'id'|'recordedAt'|'attachments'>,files:File[]=[]){
     const body=new FormData();body.append('payload',JSON.stringify(data));files.forEach(file=>body.append('files[]',file,file.name));
-    this.mutate(this.http.post<MutationResponse>(`${API_BASE}/achievements`,body,{headers:this.auth.headers()}));
+    return this.mutate(this.http.post<MutationResponse>(`${API_BASE}/achievements`,body,{headers:this.auth.headers()}));
   }
   subjectById(id:number){return this.subjects().find(subject=>subject.id===id);}
   canManage(ownerId:number){return this.auth.canManage(ownerId);}
   clear(){this.competitions.set([]);this.achievements.set([]);this.apiError.set('');}
 
-  private mutate(request:Observable<unknown>){
-    this.saving.set(true);this.apiError.set('');
-    request.subscribe({next:response=>{const result=response as MutationResponse;if(result.data)this.apply(result.data);this.saving.set(false);},error:error=>{this.saving.set(false);this.handleError(error);}});
+  private mutate(request: Observable<MutationResponse>): Observable<boolean> {
+    return defer(() => {
+      if (this.saving()) return of(false);
+      this.saving.set(true);
+      this.mutationError.set('');
+      return request.pipe(
+        map(result => { this.apply(result.data); return true; }),
+        catchError((error: HttpErrorResponse) => {
+          this.mutationError.set(error.error?.message || 'บันทึกการเปลี่ยนแปลงไม่ได้ กรุณาลองอีกครั้ง');
+          return of(false);
+        }),
+        finalize(() => this.saving.set(false)),
+      );
+    });
   }
   private apply(data:BootstrapData){this.subjects.set(data.subjects?.length?data.subjects:SUBJECT_FALLBACK);this.competitions.set(data.competitions??[]);this.achievements.set(data.achievements??[]);this.apiError.set('');}
   private handleError(error:HttpErrorResponse){const apiMessage=typeof error.error?.message==='string'?error.error.message:'';this.apiError.set(apiMessage||'ติดต่อ PHP API ไม่ได้ กรุณาเปิด Apache และ MySQL ใน XAMPP');}

@@ -3,6 +3,7 @@
   <span class="status-chip">{{data.upcoming().length}} รายการกำลังจะมาถึง</span>
 </header>
 
+<label class="mobile-subject field">กลุ่มสาระ<select [value]="selectedSubject() ?? ''" (change)="chooseSubject(+$any($event.target).value || null)"><option value="">ทุกกลุ่มสาระ</option>@for(subject of data.subjects(); track subject.id){<option [value]="subject.id" [selected]="selectedSubject() === subject.id">{{subject.name}}</option>}</select></label>
 <section class="subject-strip" aria-label="ตัวกรองกลุ่มสาระ">
   <button class="subject-card all" [class.active]="selectedSubject()===null" (click)="chooseSubject(null)"><span class="subject-dot">∞</span><strong>ทุกกลุ่มสาระ</strong><small>{{data.upcoming().length}} รายการ</small></button>
   @for(subject of data.subjects();track subject.id){
@@ -17,16 +18,25 @@
     <div class="calendar-grid month">
       @for(cell of cells();track $index){
         <div class="day-cell" [class.blank]="!cell.date" [class.today]="isToday(cell.date)"><span class="day-number">{{cell.day}}</span>
-          @for(event of cell.events;track event.id){<a class="calendar-event" [routerLink]="['/competitions',event.id]" [style.--event-color]="data.subjectById(event.subjectGroupId)?.color" [title]="'ดูรายละเอียด '+event.title"><span></span>{{event.title}}</a>}
+          @for(event of cell.events;track event.id){<a class="calendar-event" [routerLink]="['/competitions',event.id]" [queryParams]="detailParams()" [style.--event-color]="data.subjectById(event.subjectGroupId)?.color" [title]="'ดูรายละเอียด '+event.title"><span></span>{{event.title}}</a>}
         </div>
       }
+    </div>
+    <div class="mobile-agenda">
+      @for(cell of agenda(); track cell.day){
+        <section><h3>{{cell.date | date:'EEEE d MMMM':'':'th-TH'}}</h3>
+          @for(event of cell.events; track event.id){
+            <a [routerLink]="['/competitions',event.id]" [queryParams]="detailParams()">{{event.title}}</a>
+          }
+        </section>
+      } @empty { <p class="empty-state">ไม่มีรายการในเดือนนี้</p> }
     </div>
   </section>
 
   <aside class="card upcoming-card">
     <div class="card-header"><h2>รายการที่กำลังจะมาถึง</h2><p>เรียงตามวันที่แข่งขัน</p></div>
     <div class="upcoming-list">
-      @for(item of upcoming();track item.id){<a class="upcoming-item" [routerLink]="['/competitions',item.id]"><div class="date-box"><strong>{{item.startDate|date:'dd'}}</strong><span>{{item.startDate|date:'MMM':'':'th-TH'}}</span></div><div class="event-info"><span class="subject-name" [style.color]="data.subjectById(item.subjectGroupId)?.color">{{data.subjectById(item.subjectGroupId)?.name}}</span><h3>{{item.title}}</h3><p>{{item.startDate|date:'d MMM':'':'th-TH'}}–{{item.endDate|date:'d MMM':'':'th-TH'}} · {{item.startTime||'ไม่ระบุเวลา'}}</p><small>ดูรายละเอียดทั้งหมด →</small></div></a>}
+      @for(item of upcoming();track item.id){<a class="upcoming-item" [routerLink]="['/competitions',item.id]" [queryParams]="detailParams()"><div class="date-box"><strong>{{item.startDate|date:'dd'}}</strong><span>{{item.startDate|date:'MMM':'':'th-TH'}}</span></div><div class="event-info"><span class="subject-name" [style.color]="data.subjectById(item.subjectGroupId)?.color">{{data.subjectById(item.subjectGroupId)?.name}}</span><h3>{{item.title}}</h3><p>{{item.startDate|date:'d MMM':'':'th-TH'}}–{{item.endDate|date:'d MMM':'':'th-TH'}} · {{item.startTime||'ไม่ระบุเวลา'}}</p><small>ดูรายละเอียดทั้งหมด →</small></div></a>}
       @empty{<div class="empty-state">ยังไม่มีรายการแข่งขันในตัวกรองนี้</div>}
     </div>
   </aside>
